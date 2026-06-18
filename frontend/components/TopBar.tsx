@@ -34,6 +34,8 @@ export default function TopBar({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showSearchResults, setShowSearchResults] = useState<boolean>(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     function tick() {
@@ -47,16 +49,19 @@ export default function TopBar({
     return () => clearInterval(id);
   }, []);
 
-  // Handle click outside search results to close dropdown
+  // Handle click outside search results to close dropdown and collapse input if empty
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
         setShowSearchResults(false);
+        if (!searchQuery) {
+          setIsSearchOpen(false);
+        }
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [searchQuery]);
 
   const filteredRegions = searchQuery.trim() 
     ? regions.filter(r => r.name.toLowerCase().includes(searchQuery.toLowerCase()) || r.ecosystem_type.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -87,29 +92,52 @@ export default function TopBar({
         
         {/* Region Search Input ("Type to select") */}
         {user && (
-          <div ref={searchRef} className="relative hidden lg:block w-40 xl:w-48 shrink min-w-[120px]">
-            <div className="relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setShowSearchResults(true);
+          <div ref={searchRef} className="relative hidden lg:block shrink-0">
+            {!isSearchOpen ? (
+              <button
+                onClick={() => {
+                  setIsSearchOpen(true);
+                  setTimeout(() => inputRef.current?.focus(), 50);
                 }}
-                onFocus={() => setShowSearchResults(true)}
-                placeholder="Type to select region..."
-                className="w-full bg-slate-100 dark:bg-black border border-slate-300 dark:border-white/20 rounded-full pl-8 pr-8 py-1.5 text-xs text-slate-800 dark:text-white placeholder-slate-500 focus:outline-none focus:border-slate-400 dark:focus:border-white transition-all font-mono"
-              />
-              <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-              {searchQuery && (
-                <button 
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 dark:hover:text-white"
-                >
-                  <X size={12} />
-                </button>
-              )}
-            </div>
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-neutral-900/40 hover:bg-slate-200 dark:hover:bg-neutral-900 border border-slate-250 dark:border-white/10 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer transition-all shrink-0"
+                title="Search Regions"
+              >
+                <Search size={14} className="shrink-0" />
+              </button>
+            ) : (
+              <div className="relative w-40 xl:w-48 transition-all duration-300">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setShowSearchResults(true);
+                  }}
+                  onFocus={() => setShowSearchResults(true)}
+                  onBlur={() => {
+                    setTimeout(() => {
+                      if (!searchQuery) setIsSearchOpen(false);
+                    }, 200);
+                  }}
+                  placeholder="Type to select region..."
+                  className="w-full bg-slate-100 dark:bg-black border border-slate-300 dark:border-white/20 rounded-full pl-8 pr-8 py-1.5 text-xs text-slate-800 dark:text-white placeholder-slate-500 focus:outline-none focus:border-slate-400 dark:focus:border-white transition-all font-mono"
+                />
+                <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                {searchQuery && (
+                  <button 
+                    onClick={() => {
+                      setSearchQuery("");
+                      setIsSearchOpen(false);
+                      setShowSearchResults(false);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 dark:hover:text-white"
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+            )}
             
             {showSearchResults && searchQuery.trim() !== "" && (
               <div className="absolute top-full right-0 mt-2 bg-white dark:bg-black border border-slate-200 dark:border-white/10 rounded-xl shadow-xl max-h-60 overflow-y-auto z-50 divide-y divide-slate-150 dark:divide-white/10 w-64">
