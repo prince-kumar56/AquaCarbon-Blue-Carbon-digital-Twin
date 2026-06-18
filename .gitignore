@@ -1,0 +1,30 @@
+# Python virtual environment
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js build output
+.next/
+out/
+build/
+tsconfig.tsbuildinfo
+
+# Environment variables
+.env*.local
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db

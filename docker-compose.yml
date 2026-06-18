@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: city_twin_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     city_admin
+      POSTGRES_PASSWORD: city_secret
+      POSTGRES_DB:       city_twin
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: city_twin_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://city_admin:city_secret@db:5432/city_twin
+    depends_on:
+      - db
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: city_twin_web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL:      http://localhost:8000
+      NEXT_PUBLIC_WS_URL:       ws://localhost:8000
+      NEXT_PUBLIC_MAPBOX_TOKEN: ${MAPBOX_TOKEN}
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
