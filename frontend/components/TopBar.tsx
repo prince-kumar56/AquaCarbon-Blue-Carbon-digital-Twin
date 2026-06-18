@@ -121,10 +121,11 @@ export default function TopBar({
                     }, 200);
                   }}
                   placeholder="Type to select region..."
-                  className="w-full bg-slate-100 dark:bg-black border border-slate-300 dark:border-white/20 rounded-full pl-8 pr-8 py-1.5 text-xs text-slate-800 dark:text-white placeholder-slate-500 focus:outline-none focus:border-slate-400 dark:focus:border-white transition-all font-mono"
+                  className="w-full bg-slate-100 dark:bg-black border border-slate-300 dark:border-white/20 rounded-full pl-4 pr-8 py-1.5 text-xs text-slate-800 dark:text-white placeholder-slate-500 focus:outline-none focus:border-slate-400 dark:focus:border-white transition-all font-mono"
                 />
-                <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                {searchQuery && (
+                {!searchQuery ? (
+                  <Search size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                ) : (
                   <button 
                     onClick={() => {
                       setSearchQuery("");
